@@ -21,23 +21,22 @@ class AirSwipeAccessibilityService : AccessibilityService() {
         super.onDestroy()
     }
 
-    fun swipeUp(): Boolean {
+    fun swipeUp(durationMs: Long): Boolean {
         val metrics = DisplayMetrics()
         @Suppress("DEPRECATION")
         (getSystemService(WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealMetrics(metrics)
         val x = metrics.widthPixels * 0.5f
         val path = Path().apply {
-            moveTo(x, metrics.heightPixels * 0.82f)
-            lineTo(x, metrics.heightPixels * 0.24f)
+            moveTo(x, metrics.heightPixels * 0.84f)
+            lineTo(x, metrics.heightPixels * 0.20f)
         }
-        val gesture = GestureDescription.Builder()
-            .addStroke(GestureDescription.StrokeDescription(path, 0, 240))
-            .build()
+        val stroke = GestureDescription.StrokeDescription(path, 0, durationMs.coerceIn(80L, 220L))
+        val gesture = GestureDescription.Builder().addStroke(stroke).build()
         return dispatchGesture(gesture, null, null)
     }
 
     companion object {
         @Volatile private var instance: AirSwipeAccessibilityService? = null
-        fun performSwipe(): Boolean = instance?.swipeUp() ?: false
+        fun performSwipe(durationMs: Long): Boolean = instance?.swipeUp(durationMs) ?: false
     }
 }
