@@ -15,7 +15,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -25,12 +25,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-          cache: gradle
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+          cache-disabled: false
 
       - name: Download MediaPipe model
         run: |
@@ -38,6 +38,13 @@ jobs:
           curl --fail --location --retry 5 --retry-all-errors --connect-timeout 20 \
             'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task' \
             --output app/src/main/assets/hand_landmarker.task
+          test -s app/src/main/assets/hand_landmarker.task
+
+      - name: Verify project files
+        run: |
+          test -f settings.gradle.kts
+          test -f app/build.gradle.kts
+          test -f app/src/main/AndroidManifest.xml
           test -s app/src/main/assets/hand_landmarker.task
 
       - name: Build debug APK
